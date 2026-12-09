@@ -280,22 +280,9 @@ nvcc --version
 
 # 4. 安装 TensorRT
 
-官方安装地址：
-
-- TensorRT 11.x  
-  https://developer.nvidia.com/tensorrt/download/11x
-
-
-解压示例：
-
 ```bash
-tar -xf TensorRT-11.2.1.2.tar.gz
-```
-
-假设安装目录：
-
-```text
-/home/autumn/dev/TensorRT-11.2.1.2
+sudo apt install tensorrt
+sudo apt install tensorrt-dev
 ```
 
 ---
@@ -314,21 +301,18 @@ nano ~/.bashrc
 # ==========================
 # CUDA
 # ==========================
-export CUDA_HOME=/usr/local/cuda-13.3
-
+export CUDA_HOME=/usr/local/cuda
 export PATH=$CUDA_HOME/bin:$PATH
 export LD_LIBRARY_PATH=$CUDA_HOME/lib64:$LD_LIBRARY_PATH
-
 export CUDACXX=$CUDA_HOME/bin/nvcc
 
 
 # ==========================
 # TensorRT
 # ==========================
-export TENSORRT_PATH=/home/autumn/dev/TensorRT-11.2.1.2
-
-export PATH=$TENSORRT_PATH/bin:$PATH
-export LD_LIBRARY_PATH=$TENSORRT_PATH/lib:$LD_LIBRARY_PATH
+# export TENSORRT_PATH=/home/autumn/dev/TensorRT-11.2.1.2
+# export PATH=$TENSORRT_PATH/bin:$PATH
+# export LD_LIBRARY_PATH=$TENSORRT_PATH/lib:$LD_LIBRARY_PATH
 ```
 
 保存退出：
