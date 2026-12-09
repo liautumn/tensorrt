@@ -292,7 +292,7 @@ namespace {
 int main() {
     // Windows 示例使用 win.engine；Linux 运行时应改成 model/linux.engine。
     std::filesystem::path const enginePath
-            = R"(/home/autumn/CLionProjects/tensorrt/model/linux.engine)";
+            = R"(/home/autumn/CLionProjects/tensorrt/model/yolo26l.engine)";
     // 两个模型依次处理这份视频。
     std::filesystem::path const videoPath
             = R"(/home/autumn/CLionProjects/tensorrt/model/test.mp4)";
@@ -305,7 +305,7 @@ int main() {
     constexpr bool runVideo = true;
     // 默认两个模型使用同一张 GPU；有第二张 GPU 时可把 modelBDevice 改为 1。
     constexpr int modelADevice = 0;
-    constexpr int modelBDevice = 0;
+    // constexpr int modelBDevice = 0;
 
     // EngineData 只读共享：两个 initModel 调用各自反序列化，不共享 runtime/engine/context。
     // 读取和后续模型初始化都在主线程完成。
@@ -316,22 +316,22 @@ int main() {
     Model modelA;
     // initModel 会在 modelA 内创建 runtime、engine、context、stream 和各类缓冲区。
     initModel(modelA, engineData, "modelA", modelADevice);
-    Model modelB;
+    // Model modelB;
     // 第二次调用重新反序列化同一份 plan，所有运行态地址与 modelA 分离。
-    initModel(modelB, engineData, "modelB", modelBDevice);
+    // initModel(modelB, engineData, "modelB", modelBDevice);
 
     if (runVideo)
     {
         // HighGUI/Qt 要求窗口和事件循环运行在主线程；视频模式按模型顺序执行。
         // 这样不会让多个线程访问 Qt 窗口后端。
         detectVideo(modelA, videoPath, confidenceThreshold);
-        detectVideo(modelB, videoPath, confidenceThreshold);
+        // detectVideo(modelB, videoPath, confidenceThreshold);
     }
     else
     {
         // 目录模式顺序调用两个模型，避免同时驱动 HighGUI 窗口。
         detectImageDirectory(modelA, imageDirectory, confidenceThreshold);
-        detectImageDirectory(modelB, imageDirectory, confidenceThreshold);
+        // detectImageDirectory(modelB, imageDirectory, confidenceThreshold);
     }
 
     // main() 返回时，Model 由 RAII 按依赖顺序释放全部 CUDA/TensorRT 资源。

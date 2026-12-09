@@ -35,7 +35,7 @@ else ()
 
     # Linux CUDA Toolkit
     set(CUDAToolkit_ROOT
-            "/usr/local/cuda-13.3"
+            "/usr/local/cuda"
             CACHE PATH
             "CUDA Toolkit installation directory"
     )
@@ -45,7 +45,7 @@ else ()
 
     # TensorRT
     set(TENSORRT_ROOT
-            "/home/autumn/dev/TensorRT-11.2.1.2"
+            "/usr"
             CACHE PATH
             "TensorRT installation directory"
     )
