@@ -32,12 +32,11 @@
 namespace {
     // 下面的辅助函数只在本文件可见；Model 的所有权仍由 main() 持有。
 
-    // 一次完整调用的 CPU 结果和三段耗时。
+    // 一次完整调用的 CPU 结果和两段耗时。
     struct DetectionRun {
         Results results; // 当前帧或当前批次的结构化检测结果。
         double preprocessMilliseconds{}; // CPU 计时覆盖的预处理阶段耗时。
         float inferenceMilliseconds{}; // CUDA event 测得的 GPU 推理耗时。
-        double postprocessMilliseconds{}; // CPU 后处理和坐标还原耗时。
     };
 
     // 图片目录和视频帧共同使用的预处理、推理及后处理流程。
@@ -67,25 +66,20 @@ namespace {
         // stop() 会同步结束事件，因此此处得到的是本次推理阶段的 GPU 时间。
         float const inferenceMilliseconds = inferenceTimer.stop("inference", false);
 
-        // 后处理只读取 CPU output 和 affineMatrices，不再访问 TensorRT context。
-        auto const postprocessStart = std::chrono::steady_clock::now();
+        // 结果解析只读取 CPU output 和 affineMatrices，不再访问 TensorRT context。
         Results results = printBatchResults(
             model,
             batch,
             affineMatrices,
             output,
             confidenceThreshold);
-        // 记录坐标还原、阈值过滤和结果结构化的结束时间。
-        auto const postprocessEnd = std::chrono::steady_clock::now();
 
         // 移动结果集合，避免从局部对象复制检测框。
         return {
-            .results = std::move(results), // 将后处理结果交给调用方。
+            .results = std::move(results), // 将解析出的检测结果交给调用方。
             .preprocessMilliseconds
             = std::chrono::duration<double, std::milli>(preprocessEnd - preprocessStart).count(),
-            .inferenceMilliseconds = inferenceMilliseconds, // CUDA event 的推理耗时。
-            .postprocessMilliseconds
-            = std::chrono::duration<double, std::milli>(postprocessEnd - postprocessStart).count()
+            .inferenceMilliseconds = inferenceMilliseconds // CUDA event 的推理耗时。
         };
     }
 
@@ -93,7 +87,7 @@ namespace {
         std::string_view const itemName, // 当前统计对象，例如 batch 或 frame。
         std::size_t itemIndex, // 对象在对应序列中的下标。
         int batchSize, // 这次调用实际送入 TensorRT 的图片数量。
-        DetectionRun const &run) { // 需要打印的三段耗时。
+        DetectionRun const &run) { // 需要打印的两段耗时。
         // 先在本地流中完成格式化，避免直接修改进程级 cout 的 flags/precision。
         std::ostringstream message;
         message << std::fixed << std::setprecision(3)
@@ -101,11 +95,9 @@ namespace {
                 << " batch=" << batchSize
                 << " preprocess=" << run.preprocessMilliseconds << " ms"
                 << " inference=" << run.inferenceMilliseconds << " ms"
-                << " postprocess=" << run.postprocessMilliseconds << " ms"
                 << " total="
                 << run.preprocessMilliseconds
                 + run.inferenceMilliseconds
-                + run.postprocessMilliseconds
                 << " ms";
         // Validator 会添加当前 model 标签。
         Validator::info(message.str());
